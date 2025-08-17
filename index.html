@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<title>お金の学習アプリ（選択式・画像版）</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<style>
+  :root{
+    --fg:#222; --bg:#fff; --muted:#6b7280; --card:#f8fafc; --border:#e5e7eb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; font-family:system-ui,-apple-system,"Segoe UI","Noto Sans JP",sans-serif; color:var(--fg); background:var(--bg)}
+  header{padding:20px; border-bottom:1px solid var(--border)}
+  h1{margin:0; font-size:clamp(20px,3.2vw,28px)}
+  main{padding:20px; max-width:980px; margin:0 auto}
+  .controls{display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:12px}
+  input[type="number"], button{
+    font-size:16px; padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:#fff;
+  }
+  button{cursor:pointer; background:#111; color:#fff; border-color:#111}
+  .sizeBox{display:flex; align-items:center; gap:8px; margin-left:auto; color:var(--muted); font-size:14px}
+  input[type="range"]{accent-color:#111}
+  .options{display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:var(--card); margin-bottom:8px}
+  .opt{display:flex; gap:6px; align-items:center; background:#fff; border:1px solid var(--border); padding:6px 10px; border-radius:10px; font-size:14px}
+  .hint{color:var(--muted); font-size:14px}
+  .row{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px; margin:10px 0}
+  .rowHeader{display:flex; align-items:baseline; gap:10px; margin-bottom:8px}
+  .rowHeader b{font-size:18px}
+  .wrap{display:flex; flex-wrap:wrap; gap:8px}
+  .icon{display:inline-block}
+  .badge{display:inline-block; background:#eef2ff; color:#3730a3; border:1px solid #c7d2fe; padding:2px 8px; border-radius:999px; font-size:12px}
+  .footerNote{margin-top:14px; color:var(--muted); font-size:13px}
+</style>
+</head>
+<body>
+  <header>
+    <h1>お金の学習アプリ（選択式・画像版）</h1>
+  </header>
+
+  <main>
+    <div class="controls">
+      <label for="num" class="hint">金額を入力（0〜99999 推奨）</label>
+      <input id="num" type="number" min="0" step="1" placeholder="例：12345" />
+      <button id="showBtn">表示</button>
+      <div class="sizeBox">
+        <span>画像サイズ</span>
+        <input id="size" type="range" min="36" max="96" value="60" />
+      </div>
+    </div>
+
+    <div class="options" id="unitOptions">
+      <span class="hint">使うお金を選ぶ：</span>
+      <!-- 追加単位（チェック式） -->
+      <label class="opt"><input type="checkbox" id="opt5000" checked> 五千円札（5000）</label>
+      <label class="opt"><input type="checkbox" id="opt500"  checked> 五百円玉（500）</label>
+      <label class="opt"><input type="checkbox" id="opt50"   checked> 五十円玉（50）</label>
+      <label class="opt"><input type="checkbox" id="opt5"    checked> 五円玉（5）</label>
+      <span class="hint">※ 一万円・千円・百円・十円・一円は常に使用</span>
+    </div>
+
+    <p class="hint">例：12345 → （選択に応じて）一万円1枚・千円2枚・百円3枚・十円4枚・一円5枚 など</p>
+
+    <section id="result"></section>
+
+    <p class="footerNote">※実物の紙幣・硬貨ではなく、学習用のシンプルな図形アイコンです。</p>
+  </main>
+
+<script>
+  const result = document.getElementById('result');
+  const sizeInput = document.getElementById('size');
+
+  document.getElementById('showBtn').addEventListener('click', showMoney);
+  document.getElementById('num').addEventListener('keydown', (e)=>{ if(e.key === 'Enter') showMoney(); });
+  document.getElementById('unitOptions').addEventListener('change', showMoney);
+  sizeInput.addEventListener('input', showMoney);
+
+  /* ---------- SVG アイコン ---------- */
+  function svgBill(label, colorA="#dbeafe", colorB="#93c5fd", w=120, h=60){
+    const rx = 10, txtSize = 20, gid = `g${label}`;
+    return `
+    <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="icon" role="img" aria-label="${label}円札">
+      <defs>
+        <linearGradient id="${gid}" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="${colorA}"/>
+          <stop offset="1" stop-color="${colorB}"/>
+        </linearGradient>
+      </defs>
+      <rect x="1" y="1" width="${w-2}" height="${h-2}" rx="${rx}" fill="url(#${gid})" stroke="#1f2937" stroke-width="1.5"/>
+      <rect x="${w*0.06}" y="${h*0.18}" width="${w*0.18}" height="${h*0.64}" rx="8" fill="#ffffffaa" stroke="#1f2937" stroke-width="1"/>
+      <rect x="${w*0.76}" y="${h*0.18}" width="${w*0.18}" height="${h*0.64}" rx="8" fill="#ffffffaa" stroke="#1f2937" stroke-width="1"/>
+      <text x="${w/2}" y="${h/2 + txtSize/3}" text-anchor="middle" font-family="system-ui, 'Noto Sans JP', sans-serif" font-size="${txtSize}" fill="#111">${label}</text>
+    </svg>`;
+  }
+  function svgCoin(label, base="#f3f4f6", ring="#9ca3af", size=60, hole=false){
+    const r = size/2 - 2, rq = r*0.56;
+    return `
+    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="icon" role="img" aria-label="${label}円玉">
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="${base}" stroke="${ring}" stroke-width="2"/>
+      ${hole ? `<circle cx="${size/2}" cy="${size/2}" r="${r*0.28}" fill="#ffffff" stroke="${ring}" stroke-width="1.5"/>` : ''}
+      <text x="${size/2}" y="${size/2 + rq/3}" text-anchor="middle" font-family="system-ui, 'Noto Sans JP', sans-serif" font-weight="700" font-size="${rq}" fill="#111">${label}</text>
+    </svg>`;
+  }
+
+  /* 札・硬貨アイコン（色分け） */
+  function icon10000(){ return svgBill("10000", "#bbf7d0", "#22c55e", Math.round(sizeInput.value*2.4), Math.round(sizeInput.value*1.2)); }
+  function icon5000(){  return svgBill("5000",  "#fde1e1", "#f97316", Math.round(sizeInput.value*2.2), Math.round(sizeInput.value*1.15)); }
+  function icon1000(){  return svgBill("1000",  "#dbeafe", "#93c5fd", Math.round(sizeInput.value*2.0), Math.round(sizeInput.value*1.1)); }
+
+  function icon500(){   return svgCoin("500", "#e5e7eb", "#6b7280", Number(sizeInput.value)); }
+  function icon100(){   return svgCoin("100", "#eef2f7", "#9ca3af", Number(sizeInput.value)); }
+  function icon50(){    return svgCoin("50",  "#eaeef6", "#94a3b8", Number(sizeInput.value), true); }
+  function icon10(){    return svgCoin("10",  "#fde68a", "#f59e0b", Number(sizeInput.value)); }
+  function icon5(){     return svgCoin("5",   "#fff1b3", "#d4a017", Number(sizeInput.value), true); }
+  function icon1(){     return svgCoin("1",   "#f3f4f6", "#9ca3af", Number(sizeInput.value)); }
+
+  /* ---------- 分解と描画 ---------- */
+  function getActiveDenoms(){
+    const use5000 = document.getElementById('opt5000').checked;
+    const use500  = document.getElementById('opt500').checked;
+    const use50   = document.getElementById('opt50').checked;
+    const use5    = document.getElementById('opt5').checked;
+
+    // 高額→低額の順に並べる
+    const denoms = [
+      {value:10000, title:'一万円札（10000円）', icon:icon10000},
+      ...(use5000 ? [{value:5000, title:'五千円札（5000円）', icon:icon5000}] : []),
+      {value:1000, title:'千円札（1000円）', icon:icon1000},
+      ...(use500 ? [{value:500, title:'五百円玉（500円）', icon:icon500}] : []),
+      {value:100, title:'百円玉（100円）', icon:icon100},
+      ...(use50 ? [{value:50, title:'五十円玉（50円）', icon:icon50}] : []),
+      {value:10, title:'十円玉（10円）', icon:icon10},
+      ...(use5 ? [{value:5, title:'五円玉（5円）', icon:icon5}] : []),
+      {value:1, title:'一円玉（1円）', icon:icon1},
+    ];
+    return denoms;
+  }
+
+  function decompose(amount, denoms){
+    const out = [];
+    let rest = amount;
+    for(const d of denoms){
+      const cnt = Math.floor(rest / d.value);
+      if(cnt > 0){
+        out.push({ ...d, count: cnt });
+        rest -= cnt * d.value;
+      }
+    }
+    return {parts: out, remainder: rest};
+  }
+
+  function renderRow(d){
+    const items = Array.from({length: d.count}, ()=> d.icon()).join('');
+    return `
+      <div class="row" aria-live="polite">
+        <div class="rowHeader">
+          <b>${d.title}</b>
+          <span class="badge">${d.count}枚</span>
+        </div>
+        <div class="wrap">${items}</div>
+      </div>`;
+  }
+
+  function showMoney(){
+    const raw = document.getElementById('num').value.trim();
+    if(raw === ''){ result.innerHTML = `<p class="hint">数字を入力してください</p>`; return; }
+    const n = Math.floor(Number(raw));
+    if(!Number.isFinite(n) || n < 0){ result.innerHTML = `<p class="hint">0以上の整数を入力してください</p>`; return; }
+
+    const denoms = getActiveDenoms();
+    const {parts, remainder} = decompose(n, denoms);
+
+    if(parts.length === 0){
+      result.innerHTML = `<div class="row"><div class="rowHeader"><b>0円</b></div><p class="hint" style="margin:0 4px 8px">表示する札や硬貨はありません</p></div>`;
+      return;
+    }
+    const html = parts.map(renderRow).join('') + (remainder>0 ? `<p class="hint">※ 端数 ${remainder} 円は選択された単位では表せません</p>` : '');
+    result.innerHTML = html;
+  }
+
+  // 初期表示
+  showMoney();
+</script>
+</body>
+</html>
