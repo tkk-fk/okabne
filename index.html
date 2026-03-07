@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8" />
-<title>お金ってどう出すの？</title>
+<title>おかね　どうだすの？</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -103,10 +103,7 @@
     text-align: center;
     min-height: 48px;
   }
-  .tab-btn.active {
-    background: var(--accent);
-    color: #fff;
-  }
+  .tab-btn.active { background: var(--accent); color: #fff; }
   .tab-btn:active { opacity: 0.8; }
 
   /* ===== Scrollable Content ===== */
@@ -198,7 +195,7 @@
     color: var(--muted);
   }
 
-  /* Preset Grid — 4 columns */
+  /* Preset Grid */
   .presets {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -206,7 +203,7 @@
   }
   .preset-btn {
     font-family: inherit;
-    font-size: clamp(15px, 3.8vw, 19px);
+    font-size: clamp(14px, 3.5vw, 18px);
     font-weight: 700;
     padding: 14px 2px;
     border-radius: 12px;
@@ -264,61 +261,12 @@
   }
   .clear-btn:active { transform: scale(0.97); background: #eee; }
 
-  /* Options */
-  .options-toggle { text-align: center; margin-top: 14px; }
-  .toggle-btn {
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--muted);
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 10px 16px;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .options-panel {
-    background: #fff;
-    border: 2px solid var(--border);
-    border-radius: 12px;
-    padding: 10px;
-    margin-top: 8px;
-    display: none;
-  }
-  .options-panel.open { display: block; }
-  .options-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
-  .opt-label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--card);
-    border: 2px solid var(--border);
-    padding: 10px;
-    border-radius: 10px;
-    font-size: clamp(12px, 3vw, 15px);
-    font-weight: 700;
-    cursor: pointer;
-    user-select: none;
-    -webkit-user-select: none;
-    min-height: 44px;
-  }
-  .opt-label:has(input:checked) {
-    background: var(--green-light);
-    border-color: var(--green);
-  }
-  .opt-label input[type="checkbox"] {
-    width: 22px; height: 22px;
-    accent-color: var(--green);
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-
   /* ===== Result Panel ===== */
+  .result-top-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
   .back-btn {
     font-family: inherit;
     font-size: clamp(14px, 3.5vw, 17px);
@@ -329,12 +277,50 @@
     background: var(--card);
     color: var(--fg);
     cursor: pointer;
-    width: 100%;
-    margin-bottom: 12px;
     min-height: 48px;
     transition: all 0.12s;
+    flex: 1;
   }
   .back-btn:active { transform: scale(0.97); background: #fff; }
+
+  .exchange-btn {
+    font-family: inherit;
+    font-size: clamp(14px, 3.5vw, 17px);
+    font-weight: 900;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 3px solid var(--border);
+    background: #fff;
+    color: var(--fg);
+    cursor: pointer;
+    min-height: 48px;
+    transition: all 0.15s;
+    flex: 1;
+  }
+  .exchange-btn:active { transform: scale(0.97); }
+  .exchange-btn.active {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+    box-shadow: 0 2px 10px rgba(59,125,216,0.3);
+  }
+
+  .exchange-hint {
+    text-align: center;
+    font-size: clamp(13px, 3.2vw, 16px);
+    font-weight: 700;
+    color: var(--blue);
+    background: var(--blue-light);
+    border: 2px solid #b3cff0;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 12px;
+    animation: pulseHint 1.5s ease-in-out infinite;
+  }
+  @keyframes pulseHint {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
 
   .empty-state {
     text-align: center;
@@ -393,6 +379,51 @@
     align-items: center;
   }
 
+  /* Exchangeable icons */
+  .money-icons.exchangeable .icon-wrap {
+    cursor: pointer;
+    border-radius: 10px;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .money-icons.exchangeable .icon-wrap:active {
+    transform: scale(0.88);
+  }
+  .money-icons.exchangeable .icon-wrap::after {
+    content: '🔄';
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    font-size: 16px;
+    background: var(--blue);
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    pointer-events: none;
+  }
+  /* No exchange badge on 1-yen */
+  .money-icons.exchangeable .icon-wrap.no-exchange::after {
+    display: none;
+  }
+  .money-icons.exchangeable .icon-wrap.no-exchange {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  /* Exchange flash animation */
+  @keyframes exchangeFlash {
+    0% { background: #fff; }
+    30% { background: #dbeafe; }
+    100% { background: #fff; }
+  }
+  .money-row.flash {
+    animation: exchangeFlash 0.5s ease;
+  }
+
   .remainder-note {
     text-align: center;
     color: var(--accent);
@@ -421,10 +452,6 @@
   *:focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 2px;
-  }
-
-  @media (min-width: 600px) {
-    .options-grid { grid-template-columns: repeat(4, 1fr); }
   }
 </style>
 </head>
@@ -455,43 +482,36 @@
           <div class="section-label">きんがくを いれてね</div>
           <div class="number-row">
             <button class="pm-btn minus" id="minusBtn" aria-label="1円へらす">−</button>
-            <input id="num" class="num-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" aria-label="金額入力" />
+            <input id="num" class="num-input" type="text" inputmode="numeric" placeholder="0" aria-label="金額入力" autocomplete="off" />
             <span class="yen-suffix">円</span>
             <button class="pm-btn plus" id="plusBtn" aria-label="1円ふやす">＋</button>
           </div>
 
-          <div class="section-label">📌 よくつかう きんがく</div>
+          <div class="section-label">📌 にゅうりょく ほじょ</div>
           <div class="presets" id="presets">
-            <button class="preset-btn" data-val="50">50円</button>
-            <button class="preset-btn" data-val="100">100円</button>
-            <button class="preset-btn" data-val="150">150円</button>
-            <button class="preset-btn" data-val="200">200円</button>
-            <button class="preset-btn" data-val="250">250円</button>
-            <button class="preset-btn" data-val="300">300円</button>
-            <button class="preset-btn" data-val="500">500円</button>
-            <button class="preset-btn" data-val="1000">1000円</button>
+            <button class="preset-btn" data-add="1">＋1円</button>
+            <button class="preset-btn" data-add="5">＋5円</button>
+            <button class="preset-btn" data-add="10">＋10円</button>
+            <button class="preset-btn" data-add="50">＋50円</button>
+            <button class="preset-btn" data-add="100">＋100円</button>
+            <button class="preset-btn" data-add="500">＋500円</button>
+            <button class="preset-btn" data-add="1000">＋1000円</button>
           </div>
         </div>
 
         <button class="show-result-btn" id="showResultBtn">💰 おかねを みる →</button>
         <button class="clear-btn" id="clearBtn">🗑 クリア（けす）</button>
-
-        <div class="options-toggle">
-          <button class="toggle-btn" id="toggleOptions">⚙ つかうお金の しゅるいを かえる ▼</button>
-        </div>
-        <div class="options-panel" id="optionsPanel">
-          <div class="options-grid">
-            <label class="opt-label"><input type="checkbox" id="opt5000" checked />五千円さつ</label>
-            <label class="opt-label"><input type="checkbox" id="opt500" checked />五百円だま</label>
-            <label class="opt-label"><input type="checkbox" id="opt50" checked />五十円だま</label>
-            <label class="opt-label"><input type="checkbox" id="opt5" checked />五円だま</label>
-          </div>
-        </div>
       </div>
 
       <!-- ===== RESULT PANEL ===== -->
       <div class="panel" id="panel-result">
-        <button class="back-btn" id="backBtn">← きんがくを かえる</button>
+        <div class="result-top-row">
+          <button class="back-btn" id="backBtn">← きんがくを かえる</button>
+          <button class="exchange-btn" id="exchangeBtn">🔄 両替</button>
+        </div>
+        <div id="exchangeHint" style="display:none">
+          <div class="exchange-hint">タップした おかねを こまかくできるよ！</div>
+        </div>
         <section id="result" aria-live="polite"></section>
         <p class="hint-note">※ がくしゅうよう の イラストです</p>
       </div>
@@ -505,6 +525,39 @@
   const result = document.getElementById('result');
   const presetsEl = document.getElementById('presets');
   const scrollArea = document.querySelector('.scroll-area');
+  const exchangeBtn = document.getElementById('exchangeBtn');
+  const exchangeHint = document.getElementById('exchangeHint');
+
+  /* ===== State ===== */
+  // All denominations in order
+  const ALL_DENOMS = [
+    { value:10000, title:'一万円さつ' },
+    { value:5000,  title:'五千円さつ' },
+    { value:1000,  title:'千円さつ' },
+    { value:500,   title:'五百円だま' },
+    { value:100,   title:'百円だま' },
+    { value:50,    title:'五十円だま' },
+    { value:10,    title:'十円だま' },
+    { value:5,     title:'五円だま' },
+    { value:1,     title:'一円だま' },
+  ];
+
+  // Exchange rules: what 1 unit breaks into
+  const EXCHANGE_MAP = {
+    10000: { value: 5000, count: 2 },
+    5000:  { value: 1000, count: 5 },
+    1000:  { value: 500,  count: 2 },
+    500:   { value: 100,  count: 5 },
+    100:   { value: 50,   count: 2 },
+    50:    { value: 10,   count: 5 },
+    10:    { value: 5,    count: 2 },
+    5:     { value: 1,    count: 5 },
+    // 1 yen can't be exchanged
+  };
+
+  // Current money state: { [value]: count }
+  let currentMoney = {};
+  let exchangeMode = false;
 
   /* ===== Tab Switching ===== */
   const tabBtns = document.querySelectorAll('.tab-btn');
@@ -514,23 +567,37 @@
     tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === name));
     panels.forEach(p => p.classList.toggle('active', p.id === `panel-${name}`));
     scrollArea.scrollTop = 0;
+    // Exit exchange mode when switching tabs
+    if (name === 'input') setExchangeMode(false);
   }
 
   tabBtns.forEach(btn => {
     btn.addEventListener('click', () => {
+      if (btn.dataset.tab === 'result') buildMoney();
       switchTab(btn.dataset.tab);
-      if (btn.dataset.tab === 'result') onAmountChange();
     });
   });
 
   document.getElementById('showResultBtn').addEventListener('click', () => {
-    onAmountChange();
+    buildMoney();
     switchTab('result');
   });
 
   document.getElementById('backBtn').addEventListener('click', () => {
     switchTab('input');
   });
+
+  /* ===== Exchange Mode ===== */
+  exchangeBtn.addEventListener('click', () => {
+    setExchangeMode(!exchangeMode);
+  });
+
+  function setExchangeMode(on) {
+    exchangeMode = on;
+    exchangeBtn.classList.toggle('active', on);
+    exchangeHint.style.display = on ? 'block' : 'none';
+    renderMoney();
+  }
 
   /* ===== Responsive Icon Size ===== */
   function getIconSize() {
@@ -566,42 +633,85 @@
     btn.addEventListener('touchcancel', stopHold);
   });
 
-  numInput.addEventListener('input', onAmountChange);
-  numInput.addEventListener('keydown', e => { if (e.key === 'Enter') { numInput.blur(); onAmountChange(); } });
+  numInput.addEventListener('input', () => {
+    numInput.value = toHalfWidth(numInput.value);
+    updateDisplay();
+  });
+  numInput.addEventListener('keydown', e => { if (e.key === 'Enter') { numInput.blur(); updateDisplay(); } });
+
+  /* Full-width → half-width */
+  function toHalfWidth(str) {
+    return str.replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+              .replace(/[^0-9]/g, '');
+  }
+  function getInputValue() {
+    const raw = toHalfWidth(numInput.value.trim());
+    if (raw === '') return 0;
+    const n = Math.floor(Number(raw));
+    return (Number.isFinite(n) && n >= 0) ? n : -1;
+  }
 
   presetsEl.addEventListener('click', e => {
     const btn = e.target.closest('.preset-btn');
     if (!btn) return;
-    numInput.value = btn.dataset.val;
-    highlightPreset(Number(btn.dataset.val));
-    onAmountChange();
+    const addVal = Number(btn.dataset.add);
+    const current = getInputValue();
+    const next = Math.max(0, (current < 0 ? 0 : current) + addVal);
+    numInput.value = next;
+    updateDisplay();
+    btn.classList.add('active');
+    setTimeout(() => btn.classList.remove('active'), 200);
   });
 
   document.getElementById('clearBtn').addEventListener('click', () => {
     numInput.value = '';
-    highlightPreset(-1);
-    onAmountChange();
+    updateDisplay();
   });
-
-  document.getElementById('toggleOptions').addEventListener('click', () => {
-    const panel = document.getElementById('optionsPanel');
-    panel.classList.toggle('open');
-    document.getElementById('toggleOptions').textContent = panel.classList.contains('open')
-      ? '⚙ つかうお金の しゅるいを かえる ▲'
-      : '⚙ つかうお金の しゅるいを かえる ▼';
-  });
-  document.getElementById('optionsPanel').addEventListener('change', onAmountChange);
 
   function adjustAmount(delta) {
-    const current = Math.floor(Number(numInput.value)) || 0;
-    numInput.value = Math.max(0, current + delta);
-    highlightPreset(Number(numInput.value));
-    onAmountChange();
+    const current = getInputValue();
+    numInput.value = Math.max(0, (current < 0 ? 0 : current) + delta);
+    updateDisplay();
   }
-  function highlightPreset(val) {
-    presetsEl.querySelectorAll('.preset-btn').forEach(b => {
-      b.classList.toggle('active', Number(b.dataset.val) === val);
-    });
+
+  function updateDisplay() {
+    const n = getInputValue();
+    displayAmount.textContent = n < 0 ? '？' : n.toLocaleString();
+  }
+
+  /* ===== Build Money from Amount ===== */
+  function buildMoney() {
+    setExchangeMode(false);
+    const n = getInputValue();
+    currentMoney = {};
+    ALL_DENOMS.forEach(d => currentMoney[d.value] = 0);
+
+    if (n <= 0) {
+      renderMoney();
+      return;
+    }
+
+    let rest = n;
+    for (const d of ALL_DENOMS) {
+      const cnt = Math.floor(rest / d.value);
+      if (cnt > 0) {
+        currentMoney[d.value] = cnt;
+        rest -= cnt * d.value;
+      }
+    }
+    renderMoney();
+  }
+
+  /* ===== Exchange a denomination ===== */
+  function doExchange(denomValue) {
+    if (!EXCHANGE_MAP[denomValue]) return; // 1 yen
+    if (currentMoney[denomValue] <= 0) return;
+
+    const rule = EXCHANGE_MAP[denomValue];
+    currentMoney[denomValue] -= 1;
+    currentMoney[rule.value] = (currentMoney[rule.value] || 0) + rule.count;
+
+    renderMoney(rule.value); // pass the target to flash
   }
 
   /* ===== SVG Icons ===== */
@@ -631,73 +741,75 @@
     </svg>`;
   }
 
-  function icon10000(){const S=getIconSize();return svgBill("10000","#c8e6c9","#66bb6a","#1b5e20",Math.round(S*2.2),Math.round(S*1.15));}
-  function icon5000(){const S=getIconSize();return svgBill("5000","#e1bee7","#ab47bc","#4a148c",Math.round(S*2.1),Math.round(S*1.1));}
-  function icon1000(){const S=getIconSize();return svgBill("1000","#bbdefb","#42a5f5","#0d47a1",Math.round(S*2.0),Math.round(S*1.05));}
-  function icon500(){const S=getIconSize();return svgCoin("500","#ffd54f","#c6a700","#5d4037",S,false);}
-  function icon100(){const S=getIconSize();return svgCoin("100","#e8e8e8","#bdbdbd","#333",S,false);}
-  function icon50(){const S=getIconSize();return svgCoin("50","#e0e0e0","#b0b0b0","#444",S,true);}
-  function icon10(){const S=getIconSize();return svgCoin("10","#ffcc80","#e68a00","#4e342e",S,false);}
-  function icon5(){const S=getIconSize();return svgCoin("5","#fff176","#c8a415","#5d4037",S,true);}
-  function icon1(){const S=getIconSize();return svgCoin("1","#e0e0e0","#aaa","#555",S,false);}
+  const iconFns = {
+    10000: () => { const S=getIconSize(); return svgBill("10000","#c8e6c9","#66bb6a","#1b5e20",Math.round(S*2.2),Math.round(S*1.15)); },
+    5000:  () => { const S=getIconSize(); return svgBill("5000","#e1bee7","#ab47bc","#4a148c",Math.round(S*2.1),Math.round(S*1.1)); },
+    1000:  () => { const S=getIconSize(); return svgBill("1000","#bbdefb","#42a5f5","#0d47a1",Math.round(S*2.0),Math.round(S*1.05)); },
+    500:   () => { const S=getIconSize(); return svgCoin("500","#ffd54f","#c6a700","#5d4037",S,false); },
+    100:   () => { const S=getIconSize(); return svgCoin("100","#e8e8e8","#bdbdbd","#333",S,false); },
+    50:    () => { const S=getIconSize(); return svgCoin("50","#e0e0e0","#b0b0b0","#444",S,true); },
+    10:    () => { const S=getIconSize(); return svgCoin("10","#ffcc80","#e68a00","#4e342e",S,false); },
+    5:     () => { const S=getIconSize(); return svgCoin("5","#fff176","#c8a415","#5d4037",S,true); },
+    1:     () => { const S=getIconSize(); return svgCoin("1","#e0e0e0","#aaa","#555",S,false); },
+  };
 
-  /* ===== Decompose & Render ===== */
-  function getActiveDenoms() {
-    return [
-      {value:10000,title:'一万円さつ',icon:icon10000},
-      ...(document.getElementById('opt5000').checked?[{value:5000,title:'五千円さつ',icon:icon5000}]:[]),
-      {value:1000,title:'千円さつ',icon:icon1000},
-      ...(document.getElementById('opt500').checked?[{value:500,title:'五百円だま',icon:icon500}]:[]),
-      {value:100,title:'百円だま',icon:icon100},
-      ...(document.getElementById('opt50').checked?[{value:50,title:'五十円だま',icon:icon50}]:[]),
-      {value:10,title:'十円だま',icon:icon10},
-      ...(document.getElementById('opt5').checked?[{value:5,title:'五円だま',icon:icon5}]:[]),
-      {value:1,title:'一円だま',icon:icon1},
-    ];
-  }
-
-  function decompose(amount, denoms) {
-    const out=[]; let rest=amount;
-    for(const d of denoms){const cnt=Math.floor(rest/d.value);if(cnt>0){out.push({...d,count:cnt});rest-=cnt*d.value;}}
-    return {parts:out,remainder:rest};
-  }
-
-  function renderRow(d, idx) {
-    const icons = Array.from({length:d.count},()=>d.icon()).join('');
-    return `<div class="money-row" style="animation-delay:${idx*0.05}s">
-      <div class="money-row-header">
-        <span class="money-row-title">${d.title}</span>
-        <span class="money-row-count">${d.count} まい</span>
-      </div>
-      <div class="money-icons">${icons}</div>
-    </div>`;
-  }
-
-  function onAmountChange() {
-    const raw = numInput.value.trim();
-    const n = raw===''?0:Math.floor(Number(raw));
-    if(!Number.isFinite(n)||n<0){
-      displayAmount.textContent='？';
-      result.innerHTML=`<div class="empty-state"><span class="big-emoji">🤔</span>0いじょう の かずを いれてね</div>`;
+  /* ===== Render Money State ===== */
+  function renderMoney(flashValue) {
+    const n = getInputValue();
+    if (n <= 0) {
+      result.innerHTML = n < 0
+        ? `<div class="empty-state"><span class="big-emoji">🤔</span>0いじょう の かずを いれてね</div>`
+        : `<div class="empty-state"><span class="big-emoji">👆</span>きんがくを いれてね</div>`;
       return;
     }
-    displayAmount.textContent = n.toLocaleString();
-    if(n===0){
-      result.innerHTML=`<div class="empty-state"><span class="big-emoji">👆</span>きんがくを いれてね</div>`;
+
+    const rows = [];
+    for (const d of ALL_DENOMS) {
+      const count = currentMoney[d.value] || 0;
+      if (count <= 0) continue;
+
+      const canExchange = !!EXCHANGE_MAP[d.value];
+      const isFlash = (d.value === flashValue);
+
+      let iconsHtml = '';
+      for (let i = 0; i < count; i++) {
+        const noExClass = !canExchange ? ' no-exchange' : '';
+        if (exchangeMode) {
+          iconsHtml += `<span class="icon-wrap${noExClass}" data-denom="${d.value}">${iconFns[d.value]()}</span>`;
+        } else {
+          iconsHtml += iconFns[d.value]();
+        }
+      }
+
+      rows.push(`<div class="money-row${isFlash ? ' flash' : ''}" data-row="${d.value}">
+        <div class="money-row-header">
+          <span class="money-row-title">${d.title}</span>
+          <span class="money-row-count">${count} まい</span>
+        </div>
+        <div class="money-icons${exchangeMode ? ' exchangeable' : ''}">${iconsHtml}</div>
+      </div>`);
+    }
+
+    if (rows.length === 0) {
+      result.innerHTML = `<div class="empty-state">ひょうじする おかねが ありません</div>`;
       return;
     }
-    const denoms=getActiveDenoms();
-    const {parts,remainder}=decompose(n,denoms);
-    if(parts.length===0){
-      result.innerHTML=`<div class="empty-state">ひょうじする おかねが ありません</div>`;
-      return;
+
+    result.innerHTML = rows.join('');
+
+    // Attach exchange click handlers
+    if (exchangeMode) {
+      result.querySelectorAll('.icon-wrap[data-denom]').forEach(wrap => {
+        const dv = Number(wrap.dataset.denom);
+        if (EXCHANGE_MAP[dv]) {
+          wrap.addEventListener('click', () => doExchange(dv));
+        }
+      });
     }
-    let html=parts.map((p,i)=>renderRow(p,i)).join('');
-    if(remainder>0) html+=`<div class="remainder-note">⚠ はした ${remainder}円 は えらんだ おかねでは あらわせません</div>`;
-    result.innerHTML=html;
   }
 
-  onAmountChange();
+  /* ===== Init ===== */
+  updateDisplay();
 </script>
 </body>
 </html>
